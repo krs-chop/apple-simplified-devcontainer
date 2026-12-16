@@ -1,0 +1,21 @@
+apt update
+apt install -y --no-install-recommends \
+        bat graphviz ripgrep dnsutils iputils-ping net-tools inetutils-traceroute tcpdump iproute2 \
+        ca-certificates \
+        curl \
+        gnupg \
+        openssh-client \
+        python3 python3-pip python3-venv
+install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://packages.microsoft.com/keys/microsoft.asc \
+       | gpg --dearmor -o /etc/apt/keyrings/microsoft.gpg
+chmod a+r /etc/apt/keyrings/microsoft.gpg
+printf 'Types: deb\nURIs: https://packages.microsoft.com/repos/azure-cli/\nSuites: %s\nComponents: main\nArchitectures: %s\nSigned-By: /etc/apt/keyrings/microsoft.gpg\n' \
+       "$( . /etc/os-release && echo "$VERSION_CODENAME" )" \
+       "$(dpkg --print-architecture)" \
+       > /etc/apt/sources.list.d/azure-cli.sources
+apt update
+apt install -y --no-install-recommends azure-cli
+rm -rf /var/lib/apt/lists/*
+ENV PYTHONUNBUFFERED=1
+pip install --no-cache-dir --upgrade pip --break-system-packages
