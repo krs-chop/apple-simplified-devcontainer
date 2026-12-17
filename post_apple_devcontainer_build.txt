@@ -14,8 +14,18 @@ printf 'Types: deb\nURIs: https://packages.microsoft.com/repos/azure-cli/\nSuite
        "$( . /etc/os-release && echo "$VERSION_CODENAME" )" \
        "$(dpkg --print-architecture)" \
        > /etc/apt/sources.list.d/azure-cli.sources
+install -d -m 0755 /usr/share/keyrings
+
+curl -fsSL https://apt.releases.hashicorp.com/gpg \
+  | gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+
+printf 'Types: deb\nURIs: https://apt.releases.hashicorp.com\nSuites: %s\nComponents: main\nArchitectures: %s\nSigned-By: /usr/share/keyrings/hashicorp-archive-keyring.gpg\n' \
+  "$( . /etc/os-release && echo "$VERSION_CODENAME" )" \
+  "$(dpkg --print-architecture)" \
+  > /etc/apt/sources.list.d/hashicorp.sources
+
 apt update
-apt install -y --no-install-recommends azure-cli
+apt install -y --no-install-recommends azure-cli terraform
 rm -rf /var/lib/apt/lists/*
-ENV PYTHONUNBUFFERED=1
+export PYTHONUNBUFFERED=1
 pip install --no-cache-dir --upgrade pip --break-system-packages
